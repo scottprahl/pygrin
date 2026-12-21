@@ -1,50 +1,52 @@
-.. |pypi| image:: https://img.shields.io/pypi/v/pygrin?color=68CA66
-   :target: https://pypi.org/project/pygrin/
-   :alt: pypi
-
-.. |github| image:: https://img.shields.io/github/v/tag/scottprahl/pygrin?label=github&color=68CA66
-   :target: https://github.com/scottprahl/pygrin
-   :alt: github
-
-.. |conda| image:: https://img.shields.io/conda/vn/conda-forge/pygrin?label=conda&color=68CA66
-   :target: https://github.com/conda-forge/pygrin-feedstock
-   :alt: conda
-
-.. |doi| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.8370821.svg
-   :target: https://doi.org/10.5281/zenodo.8370821
-   :alt: doi  
-
-.. |license| image:: https://img.shields.io/github/license/scottprahl/pygrin?color=68CA66
-   :target: https://github.com/scottprahl/pygrin/blob/main/LICENSE.txt
-   :alt: License
-
-.. |test| image:: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml/badge.svg
+.. |test-badge| image:: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml/badge.svg
    :target: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml
    :alt: Testing
 
-.. |docs| image:: https://readthedocs.org/projects/pygrin/badge?color=68CA66
-   :target: https://pygrin.readthedocs.io
-   :alt: Docs
+.. |pypi-badge| image:: https://img.shields.io/pypi/v/pygrin?color=4c1
+   :target: https://pypi.org/project/pygrin/
+   :alt: PyPI
 
-.. |downloads| image:: https://img.shields.io/pypi/dm/pygrin?color=68CA66
+.. |pyversions-badge| image:: https://img.shields.io/pypi/pyversions/pygrin?color=4c1
+   :target: https://pypi.org/project/pygrin/
+   :alt: Python versions
+
+.. |conda-badge| image:: https://img.shields.io/conda/vn/conda-forge/pygrin?label=conda&color=4c1
+   :target: https://github.com/conda-forge/pygrin-feedstock
+   :alt: Conda
+
+.. |downloads-badge| image:: https://img.shields.io/pypi/dm/pygrin?color=4c1
    :target: https://pypi.org/project/pygrin/
    :alt: Downloads
 
-.. |lite| image:: https://img.shields.io/badge/try-JupyterLite-68CA66.svg
-   :target: https://scottprahl.github.io/pyspeckle/
-   :alt: Try Online
+.. |license-badge| image:: https://img.shields.io/github/license/scottprahl/pygrin?color=4c1
+   :target: https://github.com/scottprahl/pygrin/blob/main/LICENSE.txt
+   :alt: License
+
+.. |readthedocs-badge| image:: https://readthedocs.org/projects/pygrin/badge
+   :target: https://pygrin.readthedocs.io
+   :alt: Docs
+
+.. |doi-badge| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8370821-4c1
+   :target: https://doi.org/10.5281/zenodo.8370821
+   :alt: DOI
+
+.. |lite-badge| image:: https://img.shields.io/badge/try-JupyterLite-4c1.svg
+   :target: https://scottprahl.github.io/pygrin/
+   :alt: Try JupyterLite
+
 
 pygrin
 ======
 
+=================  =====================================================================
+**Testing**        |test-badge|
+**Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
+**Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
+**Explore**        |lite-badge|
+=================  =====================================================================
+
 A basic collection of routines to ray trace through graded index (GRIN) lenses with a
 parabolic radial profile.
-
-|pypi| |github| |conda| |doi|
-
-|license| |test| |docs| |downloads|
-
-|lite|
 
 .. image:: https://raw.githubusercontent.com/scottprahl/pygrin/main/docs/pitch.png
    :alt: full pitch lens
@@ -96,7 +98,7 @@ or ``conda``::
 
 or use immediately in your browser via the JupyterLite button below
 
-    |lite|
+    |lite-badge|
 
 Citation
 --------
