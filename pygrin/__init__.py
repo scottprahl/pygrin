@@ -19,7 +19,7 @@ Functions to find properties of GRIN lens::
     image_mag(n_0, pitch, length, s)
 
 Functions to determine refractive index profile::
-    hyperbolic_secant_profile_index(n_0, alpha, r)
+    hyperbolic_secant_profile_index(n_0, alpha, r, n_s)
     parabolic_profile_index(n_0, pitch, length, r)
 
 Functions to help raytrace through GRIN lens.

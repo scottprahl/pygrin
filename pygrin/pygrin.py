@@ -42,7 +42,7 @@ Functions to find properties of GRIN lens::
 
 Functions to determine refractive index profile::
 
-    >>> hyperbolic_secant_profile_index(n_0, alpha, r)
+    >>> hyperbolic_secant_profile_index(n_0, alpha, r, n_s)
     >>> parabolic_profile_index(n_0, pitch, length, r)
 
 Functions to help raytrace through GRIN lens::
@@ -120,19 +120,28 @@ def parabolic_profile_index(n_0, pitch, length, r):
     return n_0 * (1 - 2 * (np.pi * pitch * r / length) ** 2)
 
 
-def hyperbolic_secant_profile_index(n_0, alpha, r):
+def hyperbolic_secant_profile_index(n_0, alpha, r, n_s=0):
     """
     Index of a hyperbolic secant grin lens at a particular radius.
 
+    The profile is n**2 = n_s**2 + (n_0**2 - n_s**2) * sech(alpha * r)**2, equation 6.1
+    in Gomez-Reino, Perez, and Bao, Gradient-Index Optics, 2002.
+
+    The default, n_s=0, is n_0 * sech(alpha * r), which focuses meridional rays without
+    aberration.  It matches the parabolic profile near the axis when alpha equals
+    the gradient of the parabolic lens.  When n_s is not zero, the focus depends on
+    the height of the ray.
+
     Args:
         n_0: index of refraction at center of grin lens [unitless]
-        alpha: parameter (like gradient for parabolic lens) [1/mm]
+        alpha: gradient parameter of the profile [1/mm]
         r: distance from center of lens [mm]
+        n_s: (optional) index of refraction far from the axis [unitless]
 
     Returns:
-        float: the index of a parabolic grin lens at r [unitless]
+        float: the index of a hyperbolic secant grin lens at r [unitless]
     """
-    return np.sqrt(1 + (n_0**2 - 1.0) / np.cosh(alpha * r) ** 2)
+    return np.sqrt(n_s**2 + (n_0**2 - n_s**2) / np.cosh(alpha * r) ** 2)
 
 
 def EFL(n_0, pitch, length):

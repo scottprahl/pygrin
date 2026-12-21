@@ -78,17 +78,30 @@ def test_period_inverts_gradient():
 
 
 def test_hyperbolic_secant_profile_index():
-    """Index is n_0 on axis, symmetric, and falls monotonically towards 1."""
+    """Index is n_0 on axis, symmetric, decreasing, and parabolic near the axis."""
     n_0, alpha = 1.6, 0.3
     index = pygrin.hyperbolic_secant_profile_index(n_0, alpha, np.linspace(0, 5, 20))
 
     assert np.isclose(index[0], n_0)
     assert np.all(np.diff(index) < 0)
-    assert np.isclose(pygrin.hyperbolic_secant_profile_index(n_0, alpha, 100), 1)
+    assert np.isclose(
+        pygrin.hyperbolic_secant_profile_index(n_0, alpha, 0.1),
+        pygrin.parabolic_profile_index(n_0, pygrin.period(alpha, 5), 5, 0.1),
+        rtol=1e-6,
+    )
     assert np.isclose(
         pygrin.hyperbolic_secant_profile_index(n_0, alpha, -2),
         pygrin.hyperbolic_secant_profile_index(n_0, alpha, 2),
     )
+
+
+def test_hyperbolic_secant_substrate_index():
+    """Index falls from n_0 on axis to n_s far away, and is their rms where sech^2 is 1/2."""
+    n_0, alpha, n_s = 1.6, 0.3, 1.5
+    r_half = np.arccosh(np.sqrt(2)) / alpha
+    index = pygrin.hyperbolic_secant_profile_index(n_0, alpha, np.array([0, r_half, 100]), n_s=n_s)
+
+    assert np.allclose(index, [n_0, np.sqrt((n_0**2 + n_s**2) / 2), n_s])
 
 
 def test_acceptance_near_catalog():

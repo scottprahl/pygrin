@@ -49,6 +49,8 @@ dev = [
   # Testing
   "pytest",
   "pytest-cov",
+  # order-of-accuracy checks in tests/test_physverify.py
+  "physverify>=0.12",
 
   # Lint / QA
   "ruff",

@@ -5,6 +5,9 @@ Unreleased ()
 -------------
 * add coverage target, CI job, and README badge
 * fix NA() and max_angle() to use NA = sin(angle) = n_0 * gradient * radius
+* change hyperbolic_secant_profile_index() to n_0 * sech(alpha * r) by default
+* add n_s argument to hyperbolic_secant_profile_index(), n_s=1 gives the old values
+* add physverify tests against exact ray traces
 * fix sign error in image_mag()
 * fix order of image point in full_meridional_curve()
 * migrate Makefile from venv bootstrap prerequisites to uv
