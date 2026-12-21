@@ -265,7 +265,7 @@ def image_mag(n_0, pitch, length, s):
     """
     g = gradient(pitch, length)
     twopp = 2 * np.pi * pitch
-    return 1 / (g * n_0 * s * np.sin(twopp) - np.cos(twopp))
+    return 1 / (g * n_0 * s * np.sin(twopp) + np.cos(twopp))
 
 
 def cardinal_points(n_0, pitch, length, offset=0):
@@ -370,8 +370,8 @@ def full_meridional_curve(n_0, pitch, length, z_obj, r_obj, r_lens, npoints=40):
     # append point at image of object
     z_img = image_distance(n_0, pitch, length, z_obj)
     mag = image_mag(n_0, pitch, length, z_obj)
-    z = np.insert(z, -1, length + z_img)
-    r = np.insert(r, -1, mag * r_obj)
+    z = np.append(z, length + z_img)
+    r = np.append(r, mag * r_obj)
 
     return z, r
 

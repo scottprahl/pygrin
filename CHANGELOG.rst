@@ -3,6 +3,8 @@ Changelog
 
 Unreleased ()
 -------------
+* fix sign error in image_mag()
+* fix order of image point in full_meridional_curve()
 * migrate Makefile from venv bootstrap prerequisites to uv
 * add shared Makefile target lists for pylint, yaml, rst, and test target definitions
 * raise supported Python range to 3.10-3.14 and align CI/runtime defaults to 3.14 where non-matrix
