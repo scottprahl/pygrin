@@ -42,6 +42,7 @@ help:
 	@echo ""
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
+	@echo "  coverage       - Run unit tests and report coverage"
 	@echo "  note-test      - Test all notebooks for errors"
 	@echo ""
 	@echo "Packaging Targets:"
@@ -85,6 +86,12 @@ lab:
 .PHONY: test
 test:
 	$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py
+
+.PHONY: coverage
+coverage:
+	$(RUN) pytest $(PYTEST_OPTS) tests --ignore=tests/test_all_notebooks.py \
+	    --cov --cov-report=term --cov-report=html
+	@echo "HTML report in htmlcov/index.html"
 
 .PHONY: note-test
 note-test:
@@ -208,7 +215,8 @@ clean: lite-clean
 	@find . -name '.DS_Store' -type f -delete
 	@find . -name '.ipynb_checkpoints' -type d -prune -exec $(RMR) {} +
 	@find . -name '.pytest_cache' -type d -prune -exec $(RMR) {} +
-	@$(RMR) .ruff_cache
+	@$(RMR) .ruff_cache htmlcov
+	@$(RM) .coverage
 	@$(RMR) docs/api docs/_build docs/.jupyter
 
 .PHONY: realclean

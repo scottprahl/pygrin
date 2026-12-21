@@ -184,6 +184,10 @@ def max_angle(n_0, pitch, length, diameter):
     """
     Maximum acceptance angle of a grin lens in air.
 
+    This is the half-angle of the cone of rays, entering at the center of the
+    front face, that stay within the lens.  It is arcsin(NA), or pi/2 when the
+    numerical aperture exceeds one.
+
     Args:
         n_0: index of refraction at center of grin lens [unitless]
         pitch: pitch or period of the lens [unitless]
@@ -193,12 +197,15 @@ def max_angle(n_0, pitch, length, diameter):
     Returns:
         float: the maximum acceptance angle of the lens in air [radians]
     """
-    return n_0 * np.sqrt(1 - np.cosh(diameter * pitch * np.pi / length) ** -2)
+    return np.arcsin(np.minimum(NA(n_0, pitch, length, diameter), 1))
 
 
 def NA(n_0, pitch, length, diameter):
     """
     Numerical aperture of a grin lens in air.
+
+    For a parabolic profile this is n_0 * gradient * radius.  See equation 1.3-16
+    in Saleh and Teich, Fundamentals of Photonics, 1991.
 
     Args:
         n_0: index of refraction at center of grin lens [unitless]
@@ -209,7 +216,7 @@ def NA(n_0, pitch, length, diameter):
     Returns:
         float: the numerical aperture of the grin lens in air [unitless]
     """
-    return np.sin(max_angle(n_0, pitch, length, diameter))
+    return n_0 * gradient(pitch, length) * diameter / 2
 
 
 def ABCD(n_0, pitch, length, z):

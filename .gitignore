@@ -13,3 +13,6 @@ dist/
 .lite_src/
 _site/
 .gh-pages/
+.coverage
+.coverage.*
+htmlcov/

@@ -2,6 +2,10 @@
    :target: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml
    :alt: Testing
 
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pygrin/badges/coverage.json
+   :target: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml
+   :alt: Coverage
+
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/pygrin?color=4c1
    :target: https://pypi.org/project/pygrin/
    :alt: PyPI
@@ -39,7 +43,7 @@ pygrin
 ======
 
 =================  =====================================================================
-**Testing**        |test-badge|
+**Testing**        |test-badge| |coverage-badge|
 **Package**        |pypi-badge| |conda-badge| |pyversions-badge| |downloads-badge|
 **Documentation**  |readthedocs-badge| |doi-badge| |license-badge|
 **Explore**        |lite-badge|
@@ -56,6 +60,7 @@ Example
 
 Properties of a 0.25 pitch GRIN lens from an ancient Melles Griot Catalog::
 
+    import numpy as np
     import pygrin
     n = 1.608 
     gradient = 0.339 
@@ -78,8 +83,8 @@ Produces::
 
     expected pitch = 0.29,            calculated 0.29
     expected FFL = 0.46,              calculated 0.47
-    expected NA = 0.46,               calculated 0.46
-    expected full accept angle = 55°, calculated 55°
+    expected NA = 0.46,               calculated 0.49
+    expected full accept angle = 55°, calculated 59°
     working distance = 1.43 mm
 
 But the real utility of this module is creating plots that show the path of rays through

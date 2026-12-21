@@ -48,6 +48,7 @@ docs = [
 dev = [
   # Testing
   "pytest",
+  "pytest-cov",
 
   # Lint / QA
   "ruff",
@@ -100,6 +101,13 @@ exclude = ["docs", ".venv"]
 lint.select = ["D", "E", "F", "W"]
 lint.ignore = ["D200", "D212", "F403"]
 lint.pydocstyle.convention = "google"
+
+[tool.coverage.run]
+source = ["pygrin"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
 
 [tool.check-manifest]
 ignore = [

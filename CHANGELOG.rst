@@ -3,6 +3,8 @@ Changelog
 
 Unreleased ()
 -------------
+* add coverage target, CI job, and README badge
+* fix NA() and max_angle() to use NA = sin(angle) = n_0 * gradient * radius
 * fix sign error in image_mag()
 * fix order of image point in full_meridional_curve()
 * migrate Makefile from venv bootstrap prerequisites to uv

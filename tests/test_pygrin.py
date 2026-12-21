@@ -2,6 +2,7 @@
 
 import pytest
 import numpy as np
+import matplotlib.pyplot as plt
 import pygrin
 
 # Define some test cases
@@ -68,6 +69,87 @@ def test_full_meridional_curve(n_0, pitch, length, s, r_lens):
     r_exit, slope = pygrin.ABCD(n_0, pitch, length, length) @ ray
     assert np.isclose(r[-2], r_exit, atol=1e-6)
     assert np.isclose(r[-1], r_exit + slope * (z_img - length), atol=1e-6)
+
+
+def test_period_inverts_gradient():
+    """Period recovers the pitch, and a quarter pitch lens has g*length=pi/2."""
+    assert np.isclose(pygrin.period(pygrin.gradient(0.29, 5.37), 5.37), 0.29)
+    assert np.isclose(pygrin.period(np.pi / 2 / 8.0, 8.0), 0.25)
+
+
+def test_hyperbolic_secant_profile_index():
+    """Index is n_0 on axis, symmetric, and falls monotonically towards 1."""
+    n_0, alpha = 1.6, 0.3
+    index = pygrin.hyperbolic_secant_profile_index(n_0, alpha, np.linspace(0, 5, 20))
+
+    assert np.isclose(index[0], n_0)
+    assert np.all(np.diff(index) < 0)
+    assert np.isclose(pygrin.hyperbolic_secant_profile_index(n_0, alpha, 100), 1)
+    assert np.isclose(
+        pygrin.hyperbolic_secant_profile_index(n_0, alpha, -2),
+        pygrin.hyperbolic_secant_profile_index(n_0, alpha, 2),
+    )
+
+
+def test_acceptance_near_catalog():
+    """NA and full acceptance angle are close to the Melles Griot lens in the README."""
+    n_0, length, diameter = 1.608, 5.37, 1.8
+    pitch = pygrin.period(0.339, length)
+
+    assert np.isclose(pygrin.NA(n_0, pitch, length, diameter), 0.46, atol=0.04)
+    full_angle = np.degrees(2 * pygrin.max_angle(n_0, pitch, length, diameter))
+    assert np.isclose(full_angle, 55, atol=4)
+
+
+def test_marginal_ray_grazes_edge():
+    """A ray entering on axis at the acceptance angle just reaches the lens edge."""
+    n_0, pitch, length, diameter = 1.6, 0.25, 8.0, 2.0
+    theta_air = pygrin.max_angle(n_0, pitch, length, diameter)
+    theta_lens = np.arcsin(np.sin(theta_air) / n_0)
+    _, r = pygrin.meridional_curve(n_0, pitch, length, 0, theta_lens)
+
+    assert np.isclose(np.sin(theta_air), pygrin.NA(n_0, pitch, length, diameter))
+    assert np.isclose(np.max(r), diameter / 2)
+
+
+def test_max_angle_is_capped():
+    """Every ray in air is accepted when the numerical aperture exceeds one."""
+    assert pygrin.NA(1.6, 0.25, 8.0, 8.0) > 1
+    assert np.isclose(pygrin.max_angle(1.6, 0.25, 8.0, 8.0), np.pi / 2)
+
+
+@pytest.fixture(name="axes")
+def fixture_axes():
+    """Provide a clean non-interactive figure and close it afterwards."""
+    plt.switch_backend("Agg")
+    plt.figure()
+    yield plt.gca
+    plt.close("all")
+
+
+def test_plot_principal_planes(axes):
+    """Lens outline, principal planes, and focal points are drawn in place."""
+    n_0, pitch, length, diameter = 1.6, 0.2, 8.0, 2.0
+    FF, FL, FPP, SPP, _, BF = pygrin.cardinal_points(n_0, pitch, length)
+    pygrin.plot_principal_planes(n_0, pitch, length, diameter)
+    ax = axes()
+
+    lens = ax.patches[0]
+    assert np.allclose([*lens.get_xy(), lens.get_width(), lens.get_height()], [FL, -1, length, diameter])
+    assert np.allclose([line.get_xdata()[0] for line in ax.lines], [FL, FPP, SPP])
+    assert np.allclose([dots.get_offsets()[0] for dots in ax.collections], [[FF, 0], [BF, 0]])
+    assert [text.get_text().strip() for text in ax.texts] == ["H", "H'", "f", "f'"]
+
+
+def test_plot_principal_planes_afocal(axes):
+    """Cardinal points of a half pitch lens are at infinity and not drawn."""
+    pygrin.plot_principal_planes(1.6, 0.5, 8.0, 2.0)
+    ax = axes()
+
+    assert len(ax.patches) == 1
+    assert len(ax.lines) == 1
+    assert len(ax.collections) == 0
+    assert len(ax.texts) == 0
 
 
 # Run the tests
