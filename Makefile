@@ -1,7 +1,9 @@
 PACKAGE         := pygrin
 GITHUB_USER     := scottprahl
 
-PY_VERSION      ?= 3.14
+PY_VERSION      ?= 3.15
+PY_OLDEST       := 3.11
+JOBS            ?= 4
 UV              ?= uv
 RUN             := $(UV) run --extra dev
 RUN_DOCS        := $(UV) run --extra docs
@@ -15,6 +17,7 @@ OUT_ROOT        := _site
 OUT_DIR         := $(OUT_ROOT)/$(PACKAGE)
 STAGE_DIR       := .lite_src
 DOIT_DB         := .jupyterlite.doit.db
+RCHECK_LOGS     := .rcheck
 LITE_CONFIG     := $(PACKAGE)/jupyter_lite_config.json
 
 # --- GitHub Pages deploy config ---
@@ -29,7 +32,7 @@ PORT            := 8000
 PYTEST_OPTS     := 
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
 PYLINT_TARGETS  := $(PACKAGE)/*.py tests/*.py .github/scripts/update_citation.py
-YAML_TARGETS    := .github/workflows/citation.yaml .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
+YAML_TARGETS    := .github/workflows/pypi.yaml .github/workflows/test.yaml .readthedocs.yaml
 RST_TARGETS     := README.rst CHANGELOG.rst $(DOCS_DIR)/index.rst $(DOCS_DIR)/changelog.rst
 
 .PHONY: help
@@ -38,7 +41,7 @@ help:
 	@echo "  dist           - Build sdist+wheel locally"
 	@echo "  html           - Build Sphinx HTML documentation"
 	@echo "  lab            - Start jupyterlab"
-	@echo "  venv           - Install dependencies"
+	@echo "  venv           - Install or upgrade all dependencies"
 	@echo ""
 	@echo "Test Targets:"
 	@echo "  test           - Run pytest on python files"
@@ -46,7 +49,13 @@ help:
 	@echo "  note-test      - Test all notebooks for errors"
 	@echo ""
 	@echo "Packaging Targets:"
-	@echo "  rcheck         - Distribution release checks"
+	@echo "  citation       - Write version and today's date into citation files and changelog"
+	@echo "  citation-check - Check that citation files and changelog match the version"
+	@echo "  rcheck         - Run every release check in parallel"
+	@echo "  black-check    - Check formatting with black"
+	@echo "  dist-check     - Check dist/ with twine"
+	@echo "  html-check     - Build docs, failing on any warning"
+	@echo "  wheel-test-X.Y - Test the wheel in dist/ using python X.Y"
 	@echo "  manifest-check - Validate MANIFEST"
 	@echo "  pylint-check   - Lint the package, tests, and citation script"
 	@echo "  pyroma-check   - Validate overall packaging"
@@ -56,6 +65,7 @@ help:
 	@echo ""
 	@echo "JupyterLite Targets:"
 	@echo "  lite           - Build JupyterLite site into $(OUT_DIR)"
+	@echo "  lite-check     - Build site from existing dist/ and check it"
 	@echo "  lite-serve     - Serve $(OUT_DIR) at http://$(HOST):$(PORT)"
 	@echo "  lite-deploy    - Upload to github"
 	@echo ""
@@ -66,7 +76,7 @@ help:
 
 .PHONY: venv
 venv:
-	@$(UV) sync --python $(PY_VERSION) --extra dev --extra docs --extra lite
+	@$(UV) sync --upgrade --python $(PY_VERSION) --extra dev --extra docs --extra lite
 
 .PHONY: dist
 dist:
@@ -77,6 +87,10 @@ html:
 	@mkdir -p "$(HTML_DIR)"
 	$(RUN_DOCS) sphinx-build $(SPHINX_OPTS) "$(DOCS_DIR)" "$(HTML_DIR)"
 	@command -v open >/dev/null 2>&1 && open "$(HTML_DIR)/index.html" || true
+
+.PHONY: html-check
+html-check:
+	$(RUN_DOCS) sphinx-build $(SPHINX_OPTS) -W --keep-going "$(DOCS_DIR)" "$(HTML_DIR)"
 
 .PHONY: lab
 lab:
@@ -96,6 +110,19 @@ coverage:
 .PHONY: note-test
 note-test:
 	$(RUN) pytest --verbose tests/test_all_notebooks.py
+
+# test the built wheel, not the source tree, with the newest dependencies
+wheel-test-%:
+	$(UV) run --isolated --no-project --python $* --with "$$(ls dist/*.whl)" --with pytest --with physverify \
+	    pytest tests --ignore=tests/test_all_notebooks.py
+
+.PHONY: dist-check
+dist-check:
+	$(RUN) twine check --strict dist/*
+
+.PHONY: black-check
+black-check:
+	$(RUN) black --check $(PACKAGE) tests docs .github/scripts
 
 .PHONY: pylint-check
 pylint-check:
@@ -122,28 +149,54 @@ manifest-check:
 pyroma-check:
 	$(RUN) pyroma -d .
 
+.PHONY: citation
+citation:
+	$(RUN) python .github/scripts/update_citation.py
+
+.PHONY: citation-check
+citation-check:
+	$(RUN) python .github/scripts/update_citation.py --check
+
+# Release checks.  The environment and dist/ are built once, then every check in
+# RCHECKS runs in parallel.  Each writes to $(RCHECK_LOGS)/<check>.log, which is
+# shown only on failure.  All checks run even if some fail.  To rerun one, use
+# `make <check>`.
+RCHECKS         := ruff-check black-check pylint-check rst-check yaml-check \
+                   manifest-check pyroma-check dist-check \
+                   coverage note-test wheel-test-$(PY_OLDEST) wheel-test-$(PY_VERSION) \
+                   html-check lite-check
+
 .PHONY: rcheck
 rcheck:
-	@echo "Running all release checks..."
-	@$(MAKE) realclean
-	@$(MAKE) ruff-check
-	@$(MAKE) pylint-check
-	@$(MAKE) rst-check
-	@$(MAKE) yaml-check
-	@$(MAKE) manifest-check
-	@$(MAKE) pyroma-check
-	@$(MAKE) html
-	@$(MAKE) lite
+	@$(MAKE) citation-check
+	@$(MAKE) clean
+	@$(MAKE) venv
 	@$(MAKE) dist
-	@$(MAKE) test
-	@$(MAKE) note-test
+	@echo "==> Running checks, $(JOBS) at a time"
+	@UV_NO_SYNC=1 $(MAKE) --no-print-directory -k -j$(JOBS) $(addprefix rcheck-,$(RCHECKS)) \
+	    PYTEST_OPTS="$(PYTEST_OPTS) --cov-fail-under=100" \
+	    || { echo "❌ Release checks failed"; exit 1; }
 	@echo "✅ Release checks complete"
+
+rcheck-%:
+	@mkdir -p $(RCHECK_LOGS); start=$$(date +%s); \
+	if $(MAKE) --no-print-directory $* > $(RCHECK_LOGS)/$*.log 2>&1; then \
+	  echo "✅ $* ($$(( $$(date +%s) - start ))s)"; \
+	else \
+	  echo "❌ $*"; sed 's/^/     /' $(RCHECK_LOGS)/$*.log; exit 1; \
+	fi
 
 .PHONY: run
 run: lite lite-serve
 
 .PHONY: lite
-lite: lite-clean $(LITE_CONFIG) dist
+lite:
+	@$(MAKE) lite-clean
+	@$(MAKE) dist
+	@$(MAKE) lite-build
+
+.PHONY: lite-build
+lite-build: $(LITE_CONFIG)
 	@echo "==> Staging notebooks from docs -> $(STAGE_DIR)"
 	@mkdir -p "$(STAGE_DIR)"
 	cp "$(DOCS_DIR)"/*.ipynb "$(STAGE_DIR)"
@@ -155,6 +208,12 @@ lite: lite-clean $(LITE_CONFIG) dist
 		--contents="$(STAGE_DIR)" \
 		--output-dir="$(OUT_DIR)"
 	@touch "$(OUT_DIR)/.nojekyll"  # for github pages
+
+.PHONY: lite-check
+lite-check: lite-build
+	test -f "$(OUT_DIR)/lab/index.html"
+	test -n "$$(find "$(OUT_DIR)" -name '$(PACKAGE)-*.whl')"
+	for f in $(DOCS_DIR)/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
 
 .PHONY: lite-serve
 lite-serve:
@@ -211,11 +270,11 @@ lite-clean:
 .PHONY: clean
 clean: lite-clean
 	@echo "==> Cleaning build artifacts"	
-	@find . -name '__pycache__' -type d -exec $(RMR) {} +
+	@find . -path ./.venv -prune -o -name '__pycache__' -type d -exec $(RMR) {} +
 	@find . -name '.DS_Store' -type f -delete
 	@find . -name '.ipynb_checkpoints' -type d -prune -exec $(RMR) {} +
 	@find . -name '.pytest_cache' -type d -prune -exec $(RMR) {} +
-	@$(RMR) .ruff_cache htmlcov
+	@$(RMR) .ruff_cache htmlcov $(RCHECK_LOGS)
 	@$(RM) .coverage
 	@$(RMR) docs/api docs/_build docs/.jupyter
 

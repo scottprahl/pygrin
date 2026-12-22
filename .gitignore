@@ -5,6 +5,7 @@
 .gh-pages/
 .jupyterlite.doit.db
 .lite_src/
+.rcheck/
 .tox/
 .venv/
 

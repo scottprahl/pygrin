@@ -1,18 +1,19 @@
-Releasing a new version
+Releasing a new version (X.Y.Z)
+
+# set the version in pygrin/__init__.py and make sure that the top entry in
+# CHANGELOG.rst is "X.Y.Z (unreleased)" and complete  `git shortlog 0.6.1..HEAD`
+
+# write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+  make citation
 
 # make sure things are not broken and that files match up
   make rcheck
 
-# update the version in pygrin/__init__.py
-  git commit pygrin/__init__.py -m 'update version'
-
-# update version and date in CHANGELOG.rst  `git shortlog 0.6.1..HEAD`
-  git commit -m 'update recent changes' CHANGELOG.rst
+# commit so that the tag contains the correct citation
+  git commit -m 'release X.Y.Z' pygrin/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# deploy JupyterLite files
-  make realclean
-  make lite
+# deploy the JupyterLite files that rcheck built
   make lite-deploy
 
 # create release tag on github
@@ -21,10 +22,11 @@ Releasing a new version
 
 # manually publish release at
   open https://github.com/scottprahl/pygrin
-  
+
 # verify action success
   open https://pypi.org/project/pygrin/
   open https://pygrin.readthedocs.io
-  
+  open https://doi.org/10.5281/zenodo.8370821
+
 # wait for feedstock update
   open https://github.com/conda-forge/pygrin-feedstock

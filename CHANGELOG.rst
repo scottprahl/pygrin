@@ -3,6 +3,9 @@ Changelog
 
 0.7.0 (unreleased)
 ------------------
+* run release checks in parallel and test the built wheel
+* update citation before release with ``make citation`` instead of a github action
+* explain how to cite earlier versions in README
 * plot_principal_planes() draws on the current axes
 * full_meridional_curve() raises ValueError when z_obj is zero
 * document sign conventions and origins in docstrings
@@ -16,7 +19,7 @@ Changelog
 * fix order of image point in full_meridional_curve()
 * migrate Makefile from venv bootstrap prerequisites to uv
 * add shared Makefile target lists for pylint, yaml, rst, and test target definitions
-* raise supported Python range to 3.10-3.14 and align CI/runtime defaults to 3.14 where non-matrix
+* support Python 3.11 through 3.15, and drop 3.10
 * update docs and JupyterLite extras to current compatible range-based dependency specs
 
 0.6.1 (2026-01-05)
