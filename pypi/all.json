@@ -1,24 +1,24 @@
 {
   "pygrin": {
     "releases": {
-      "0.6.1": [
+      "0.7.0": [
         {
           "comment_text": "",
           "digests": {
-            "md5": "34b292883a87cef2fe88d8be4e8c4dd0",
-            "sha256": "c752af1d2d887bc4f5d2ce62abfec33370e8424cdaf3234fdbfbfbdb770038c9"
+            "md5": "3e7be1a2b9b2d88a1793684de8760083",
+            "sha256": "8bfbc1293bdd10d0a197ae4d7f81684a640f37eb03b7760cdbe2c9ac97ec30f6"
           },
           "downloads": -1,
-          "filename": "pygrin-0.6.1-py3-none-any.whl",
+          "filename": "pygrin-0.7.0-py3-none-any.whl",
           "has_sig": false,
-          "md5_digest": "34b292883a87cef2fe88d8be4e8c4dd0",
+          "md5_digest": "3e7be1a2b9b2d88a1793684de8760083",
           "packagetype": "bdist_wheel",
           "python_version": "py3",
-          "requires_python": ">=3.10",
-          "size": 7263,
-          "upload_time": "2026-02-22T21:26:25.764436Z",
-          "upload_time_iso_8601": "2026-02-22T21:26:25.764436Z",
-          "url": "./pygrin-0.6.1-py3-none-any.whl",
+          "requires_python": ">=3.11",
+          "size": 9688,
+          "upload_time": "2026-12-22T03:05:38.936636Z",
+          "upload_time_iso_8601": "2026-12-22T03:05:38.936636Z",
+          "url": "./pygrin-0.7.0-py3-none-any.whl",
           "yanked": false,
           "yanked_reason": null
         }
