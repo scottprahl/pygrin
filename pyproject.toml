@@ -49,6 +49,7 @@ dev = [
   # Testing
   "pytest",
   "pytest-cov",
+  "pytest-xdist",
   # order-of-accuracy checks in tests/test_physverify.py
   "physverify>=0.12",
 

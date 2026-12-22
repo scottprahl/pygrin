@@ -11,6 +11,7 @@ Releasing a new version (X.Y.Z)
 
 # 4. run all release checks, this also builds the JupyterLite site
 #    new files must be added to git first
+#    release-check fails if the version is not newer than every tag on github
   make rcheck
 
 # 5. commit so that the tag contains the correct citation
