@@ -138,6 +138,31 @@ def test_acceptance_angle(n_0, pitch, length):
     assert_exact(fractions, errors)
 
 
+def test_effective_aperture(n_0, pitch, length):
+    """The exact ray entering at the effective radius turns around at the lens edge."""
+    g = pygrin.gradient(pitch, length)
+    a = 0.4 / g
+    distances = np.array([0.1, 0.5, 2, 10]) / g
+    errors = []
+    for s in -distances:
+        r_0, na = pygrin.effective_aperture(n_0, pitch, length, 2 * a, s)
+        theta = np.arcsin(np.sin(np.arctan(-r_0 / s)) / exact_index(n_0, g, r_0))
+        k = n_0 * g / (exact_index(n_0, g, r_0) * np.cos(theta))
+        errors.append(np.hypot(r_0, np.tan(theta) / k) / a - 1)
+        assert np.isclose(na, np.sin(np.arctan(-r_0 / s)))
+    assert_exact(distances, errors)
+
+
+def test_gaussian_image_ray_limit(n_0, pitch, length):
+    """The image of a small waist approaches the ray image as (Rayleigh range)^2 or w_0^4."""
+    s, wavelength = -length, 1e-3
+    waists = EPS * np.sqrt(wavelength * length / np.pi)
+    images = [pygrin.gaussian_image(n_0, pitch, length, s, w_0, wavelength) for w_0 in waists]
+    mag = abs(pygrin.image_mag(n_0, pitch, length, s))
+    assert_order([(d - pygrin.image_distance(n_0, pitch, length, s)) / length for d, _ in images], 4)
+    assert_order([w / w_0 - mag for (_, w), w_0 in zip(images, waists)], 4)
+
+
 def test_abcd(n_0, pitch, length):
     """ABCD matrices have unit determinant and compose along the axis."""
     steps = np.array([0.1, 0.3, 0.7, 1.0])

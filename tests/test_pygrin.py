@@ -131,6 +131,101 @@ def test_max_angle_is_capped():
     assert np.isclose(pygrin.max_angle(1.6, 0.25, 8.0, 8.0), np.pi / 2)
 
 
+def test_effective_aperture_limits():
+    """Aperture matches NA for an object on the face and the full lens for a distant one."""
+    lens = (1.6, 0.25, 8.0)
+    radius, na = pygrin.effective_aperture(*lens, 2.0, 0)
+    assert np.isclose(radius, 0)
+    assert np.isclose(na, pygrin.NA(*lens, 2.0))
+
+    radius, na = pygrin.effective_aperture(*lens, 2.0, -1e6)
+    assert np.isclose(radius, 1)
+    assert np.isclose(na, 1e-6)
+
+    # numerical aperture is limited to one when the gradient is strong
+    assert np.isclose(pygrin.effective_aperture(*lens, 8.0, 0)[1], 1)
+
+
+def test_effective_aperture_paraxial():
+    """A thin lens agrees with Gomez-Reino et al. (2002) eq. 3.89c."""
+    n_0, pitch, length, diameter = 1.6, 0.25, 8.0, 0.002
+    s = -np.array([1.0, 3.0, 20.0])
+    slope = n_0 * pygrin.gradient(pitch, length) * np.abs(s)
+    expected = diameter / 2 * slope / np.sqrt(1 + slope**2)
+    assert np.allclose(pygrin.effective_aperture(n_0, pitch, length, diameter, s)[0], expected, rtol=1e-6)
+
+
+def test_spot_radius_book_example():
+    """Quarter pitch lens in Gomez-Reino et al. (2002) p. 77 has a 1.67 micron spot."""
+    n_0, length, diameter, wavelength = 1.591, np.pi / 2 / 0.199, 3.0, 1.3e-3
+    radius = pygrin.spot_radius(n_0, 0.25, length, diameter, wavelength)
+    assert np.isclose(radius, 1.67e-3, atol=5e-6)
+    assert np.isclose(radius, 0.61 * wavelength / pygrin.NA(n_0, 0.25, length, diameter))
+
+
+@pytest.mark.parametrize("pitch", [0.15, 0.25, 0.7])
+def test_spot_radius_is_dark_ring(pitch):
+    """The diffraction integral of the converging cone vanishes at the spot radius."""
+    n_0, length, diameter, wavelength = 1.6, 8.0, 0.1, 0.633e-3
+    # slope in air of the ray that enters parallel to the axis at the edge of the lens
+    slope = abs(pygrin.ABCD(n_0, pitch, length, length)[1, 0]) * diameter / 2
+    x = 2 * np.pi / wavelength * slope * pygrin.spot_radius(n_0, pitch, length, diameter, wavelength)
+    # the field is proportional to J_1(x) / x
+    t = (np.arange(200) + 0.5) * np.pi / 200
+    assert abs(np.mean(np.cos(t - x * np.sin(t)))) < 1e-3
+
+
+# n_0, pitch, length, s, w_0, wavelength
+beams = [
+    (1.6, 0.25, 8.0, 0.0, 0.005, 1.55e-3),
+    (1.6, 0.23, 8.0, -2.0, 0.3, 0.633e-3),
+    (1.5, 0.40, 10.0, -5.0, 0.03, 0.633e-3),
+]
+
+
+def test_gaussian_mode_radius():
+    """Mode radius follows eq. 4.62 and a beam of that size does not change."""
+    n_0, length, wavelength = 1.591, 5.0, 1.3e-3
+    pitch = pygrin.period(0.199, length)
+    w_m = pygrin.gaussian_mode_radius(n_0, pitch, length, wavelength)
+    assert np.isclose(w_m, 0.03615, atol=1e-5)
+
+    z = np.linspace(0, length, 11)
+    assert np.allclose(pygrin.gaussian_radius(n_0, pitch, length, z, w_m, wavelength), w_m)
+
+
+@pytest.mark.parametrize("n_0, pitch, length, s, w_0, wavelength", beams)
+def test_gaussian_beam_matches_at_faces(n_0, pitch, length, s, w_0, wavelength):
+    """Radius inside the lens joins free space beams with waists on either side."""
+
+    def free_space(waist, distance):
+        return waist * np.sqrt(1 + (wavelength * distance / (np.pi * waist**2)) ** 2)
+
+    front, back = pygrin.gaussian_radius(n_0, pitch, length, np.array([0, length]), w_0, wavelength, s)
+    distance, waist = pygrin.gaussian_image(n_0, pitch, length, s, w_0, wavelength)
+    assert np.isclose(front, free_space(w_0, s))
+    assert np.isclose(back, free_space(waist, distance))
+
+
+@pytest.mark.parametrize("n_0, pitch, length, _s, w_0, wavelength", beams)
+def test_gaussian_working_distance(n_0, pitch, length, _s, w_0, wavelength):
+    """Waist position agrees with Gomez-Reino et al. (2002) eq. 4.71 for a waist on the face."""
+    g = pygrin.gradient(pitch, length)
+    z_r_sqr = (np.pi * n_0 * w_0**2 / wavelength) ** 2
+    h_a, dh_a = np.sin(g * length) / g, np.cos(g * length)
+    h_f, dh_f = np.cos(g * length), -g * np.sin(g * length)
+    expected = -(h_f * dh_f * z_r_sqr + h_a * dh_a) / (n_0 * (dh_f**2 * z_r_sqr + dh_a**2))
+    distance, _ = pygrin.gaussian_image(n_0, pitch, length, 0, w_0, wavelength)
+    assert np.isclose(distance, expected, atol=1e-12)
+
+
+def test_gaussian_wide_beam_focuses_at_bfl():
+    """A nearly collimated beam has its waist at the back focal point."""
+    n_0, pitch, length = 1.6, 0.2, 8.0
+    distance, _ = pygrin.gaussian_image(n_0, pitch, length, -10, 5, 0.633e-3)
+    assert np.isclose(distance, pygrin.BFL(n_0, pitch, length) - length, rtol=1e-6)
+
+
 @pytest.fixture(name="axes")
 def fixture_axes():
     """Provide a clean non-interactive figure and close it afterwards."""

@@ -14,9 +14,16 @@ Functions to find properties of GRIN lens::
     gradient(pitch, length)
     period(grad, length)
     max_angle(n_0, pitch, length, diameter)
+    effective_aperture(n_0, pitch, length, diameter, s)
+    spot_radius(n_0, pitch, length, diameter, wavelength)
     ABCD(n_0, pitch, length, z)
     image_distance(n_0, pitch, length, s)
     image_mag(n_0, pitch, length, s)
+
+Functions for Gaussian beams::
+    gaussian_image(n_0, pitch, length, s, w_0, wavelength)
+    gaussian_mode_radius(n_0, pitch, length, wavelength)
+    gaussian_radius(n_0, pitch, length, z, w_0, wavelength, s)
 
 Functions to determine refractive index profile::
     hyperbolic_secant_profile_index(n_0, alpha, r, n_s)

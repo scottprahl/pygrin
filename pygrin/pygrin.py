@@ -36,9 +36,17 @@ Functions to find properties of GRIN lens::
     >>> gradient(pitch, length)
     >>> period(grad, length)
     >>> max_angle(n_0, pitch, length, diameter)
+    >>> effective_aperture(n_0, pitch, length, diameter, s)
+    >>> spot_radius(n_0, pitch, length, diameter, wavelength)
     >>> ABCD(n_0, pitch, length, z)
     >>> image_distance(n_0, pitch, length, s)
     >>> image_mag(n_0, pitch, length, s)
+
+Functions for Gaussian beams::
+
+    >>> gaussian_image(n_0, pitch, length, s, w_0, wavelength)
+    >>> gaussian_mode_radius(n_0, pitch, length, wavelength)
+    >>> gaussian_radius(n_0, pitch, length, z, w_0, wavelength, s)
 
 Functions to determine refractive index profile::
 
@@ -63,7 +71,11 @@ __all__ = (
     "FFL",
     "NA",
     "cardinal_points",
+    "effective_aperture",
     "full_meridional_curve",
+    "gaussian_image",
+    "gaussian_mode_radius",
+    "gaussian_radius",
     "gradient",
     "hyperbolic_secant_profile_index",
     "image_distance",
@@ -73,6 +85,7 @@ __all__ = (
     "parabolic_profile_index",
     "period",
     "plot_principal_planes",
+    "spot_radius",
 )
 
 
@@ -292,6 +305,147 @@ def image_mag(n_0, pitch, length, s):
     g = gradient(pitch, length)
     twopp = 2 * np.pi * pitch
     return 1 / (g * n_0 * s * np.sin(twopp) + np.cos(twopp))
+
+
+def effective_aperture(n_0, pitch, length, diameter, s):
+    """
+    Usable aperture of a grin lens for an object on the axis.
+
+    Rays that enter near the edge of the front face can hit the side of the lens.  This
+    finds the largest height at which a ray from an on-axis object can enter and stay
+    within the lens, and the numerical aperture of the cone of rays that does so.
+
+    The lens is assumed to be long enough for rays to reach their greatest height, as is
+    the case for NA().  A shorter lens may accept more light.  When the object touches the
+    lens (s=0), the numerical aperture equals NA(), up to a maximum of one.
+
+    This is exact for the index profile in equation 1.3-7 of Saleh and Teich,
+    Fundamentals of Photonics, 1991.  The paraxial result is equation 3.89c in
+    Gomez-Reino, Perez, and Bao, Gradient-Index Optics, 2002.
+
+    Args:
+        n_0: index of refraction at center of grin lens [unitless]
+        pitch: pitch or period of the lens [unitless]
+        length: axial length of the lens [mm]
+        diameter: diameter of the lens [mm]
+        s: position of object relative to front face, negative in front of the lens [mm]
+
+    Returns:
+        float: radius of the usable part of the front face [mm]
+        float: numerical aperture in air of the accepted cone [unitless]
+    """
+    a_sqr = (diameter / 2) ** 2
+    s_sqr = np.square(s)
+    # A ray entering at r with angle theta in air reaches the edge when
+    # (n_0 * g)**2 * (a**2 - r**2) = sin(theta)**2 = r**2 / (r**2 + s**2),
+    # which is x**2 + b * x - a**2 * s**2 = 0 for x = r**2
+    b = s_sqr + 1 / (n_0 * gradient(pitch, length)) ** 2 - a_sqr
+    root = (np.abs(b) + np.sqrt(b**2 + 4 * a_sqr * s_sqr)) / 2
+    r_sqr = np.where(b > 0, a_sqr * s_sqr / root, root)
+    sin_sqr = np.where(b > 0, a_sqr / (a_sqr + root), root / (root + s_sqr))
+    return np.sqrt(r_sqr)[()], np.sqrt(sin_sqr)[()]
+
+
+def spot_radius(n_0, pitch, length, diameter, wavelength):
+    """
+    Diffraction-limited spot radius for collimated light that fills a grin lens.
+
+    This is the radius of the first dark ring of the Airy pattern at the back focal point,
+    0.61 * wavelength * EFL / (diameter / 2).  For a quarter pitch lens it equals
+    0.61 * wavelength / NA, equation 3.139 in Gomez-Reino, Perez, and Bao, Gradient-Index
+    Optics, 2002.  It is paraxial and does not include aberrations.
+
+    Args:
+        n_0: index of refraction at center of grin lens [unitless]
+        pitch: pitch or period of the lens [unitless]
+        length: axial length of the lens [mm]
+        diameter: diameter of the lens [mm]
+        wavelength: wavelength in vacuum [mm]
+
+    Returns:
+        float: radius of the first dark ring [mm]
+    """
+    return 0.61 * wavelength * np.abs(EFL(n_0, pitch, length)) / (diameter / 2)
+
+
+def _gaussian_ray(w_0, wavelength, s):
+    """
+    Complex ray at the front face of a lens for a Gaussian beam with a waist at s.
+
+    The height q and optical direction cosine p follow the same ABCD law as a real ray and
+    the beam radius is abs(q).  See section 4.2 of Gomez-Reino, Perez, and Bao,
+    Gradient-Index Optics, 2002.
+    """
+    p = 1j * wavelength / (np.pi * w_0)
+    return w_0 - s * p, p
+
+
+def gaussian_mode_radius(n_0, pitch, length, wavelength):
+    """
+    Radius of the Gaussian beam that does not change size inside a grin lens.
+
+    This is equation 4.62 in Gomez-Reino, Perez, and Bao, Gradient-Index Optics, 2002.
+
+    Args:
+        n_0: index of refraction at center of grin lens [unitless]
+        pitch: pitch or period of the lens [unitless]
+        length: axial length of the lens [mm]
+        wavelength: wavelength in vacuum [mm]
+
+    Returns:
+        float: the 1/e**2 irradiance radius of the beam [mm]
+    """
+    return np.sqrt(wavelength / (np.pi * n_0 * gradient(pitch, length)))
+
+
+def gaussian_radius(n_0, pitch, length, z, w_0, wavelength, s=0):
+    """
+    Radius of a Gaussian beam inside a grin lens.
+
+    The beam is paraxial and is not clipped by the edge of the lens.
+
+    Args:
+        n_0: index of refraction at center of grin lens [unitless]
+        pitch: pitch or period of the lens [unitless]
+        length: axial length of the lens [mm]
+        z: distance within lens from front surface [mm]
+        w_0: 1/e**2 irradiance radius of the waist of the incident beam [mm]
+        wavelength: wavelength in vacuum [mm]
+        s: (optional) position of waist relative to front face, negative in front of the lens [mm]
+
+    Returns:
+        float: the 1/e**2 irradiance radius of the beam at z [mm]
+    """
+    q, p = _gaussian_ray(w_0, wavelength, s)
+    (A, B), _ = ABCD(n_0, pitch, length, z)
+    return np.abs(A * q + B * p)
+
+
+def gaussian_image(n_0, pitch, length, s, w_0, wavelength):
+    """
+    Waist of a Gaussian beam after passing through a grin lens.
+
+    The location usually differs from image_distance(), which it approaches as w_0 becomes
+    small.  The beam is paraxial and is not clipped by the edge of the lens.
+
+    Args:
+        n_0: index of refraction at center of grin lens [unitless]
+        pitch: pitch or period of the lens [unitless]
+        length: axial length of the lens [mm]
+        s: position of incident waist relative to front face, negative in front of the lens [mm]
+        w_0: 1/e**2 irradiance radius of the waist of the incident beam [mm]
+        wavelength: wavelength in vacuum [mm]
+
+    Returns:
+        float: position of waist relative to back face, positive beyond the lens [mm]
+        float: the 1/e**2 irradiance radius of the waist [mm]
+    """
+    q, p = _gaussian_ray(w_0, wavelength, s)
+    (A, B), (C, D) = ABCD(n_0, pitch, length, length)
+    q, p = A * q + B * p, C * q + D * p
+    # the beam radius abs(q + d * p) is smallest at this distance from the back face
+    distance = -np.real(q * np.conj(p)) / np.abs(p) ** 2
+    return distance, wavelength / (np.pi * np.abs(p))
 
 
 def cardinal_points(n_0, pitch, length, offset=0):

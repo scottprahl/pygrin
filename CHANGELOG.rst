@@ -3,6 +3,9 @@ Changelog
 
 0.7.0 (2026-12-21)
 ------------------
+* add gaussian_radius(), gaussian_image(), and gaussian_mode_radius()
+* add effective_aperture() for objects away from the lens
+* add spot_radius() for the diffraction-limited spot
 * run release checks in parallel and test the built wheel
 * update citation before release with ``make citation`` instead of a github action
 * explain how to cite earlier versions in README
