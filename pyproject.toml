@@ -118,6 +118,7 @@ ignore = [
   ".readthedocs.yaml",
   ".jupyterlite-ignore",
   "Makefile",
+  "common.mk",
   "requirements-dev.txt",
   "jupyter_lite_config.json",
   "docs/*",

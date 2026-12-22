@@ -1,7 +1,7 @@
 """Update or check the citation in CITATION.cff and README.rst.
 
 Run this before tagging a release (``make citation``), after bumping
-``__version__`` in ``pygrin/__init__.py``, so the tagged commit (and the
+``__version__`` in ``PACKAGE/__init__.py``, so the tagged commit (and the
 sdist, wheel and Zenodo record made from it) carries the right citation.
 
 Update mode (default) sets:
@@ -19,6 +19,9 @@ CHANGELOG is the one place that records the version about to be released, so
 this is what catches a ``__version__`` that was never bumped.
 
 The Zenodo DOI and URL are stable and are not modified.
+
+This file is identical in every repo and comes from the repo-baseline skill.
+PACKAGE is the project name in pyproject.toml.
 """
 
 from __future__ import annotations
@@ -27,11 +30,12 @@ import argparse
 import datetime
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 import yaml
 
-PACKAGE = "pygrin"
+PACKAGE = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["name"]
 CITATION = Path("CITATION.cff")
 README = Path("README.rst")
 CHANGELOG = Path("CHANGELOG.rst")
@@ -41,7 +45,7 @@ CHANGELOG_HEADING = re.compile(r"^(\d+\.\d+\.\d+\S*) \(([^)]*)\)\n-+$", re.MULTI
 
 PROSE_YEAR = re.compile(r"(Prahl,\s*S\.\s*\()(\d{4})(\)\.)")
 PROSE_VERSION = re.compile(r"\(Version ([^)]+)\)")
-BIBTEX_KEY_YEAR = re.compile(r"(@software\{\w*?)(\d{4})(\s*,)")  # e.g. @software{pygrin_prahl_2026,
+BIBTEX_KEY_YEAR = re.compile(r"(@software\{\w*?)(\d{4})(\s*,)")  # e.g. @software{package_prahl_2026,
 BIBTEX_YEAR = re.compile(r"(year\s*=\s*\{)(\d{4})(\s*\},)")
 BIBTEX_VERSION = re.compile(r"(version\s*=\s*\{)([^}]+?)(\s*\},)")
 
@@ -87,7 +91,7 @@ def check(version: str, tag: str | None) -> list[str]:
     if log_version != version:
         problems.append(
             f"CHANGELOG.rst top entry is {log_version}, but __version__ is {version} "
-            "(bump __version__ in pygrin/__init__.py, then run `make citation`)"
+            f"(bump __version__ in {PACKAGE}/__init__.py, then run `make citation`)"
         )
     elif log_date == "unreleased":
         problems.append(f"CHANGELOG.rst entry for {version} is still '(unreleased)' (run `make citation`)")
