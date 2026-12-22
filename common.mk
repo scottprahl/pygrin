@@ -46,6 +46,8 @@ TEST_ARGS       ?= tests --ignore=tests/test_all_notebooks.py
 WHEEL_TEST_DEPS ?= pytest
 # lowest coverage that rcheck accepts; empty means use fail_under in pyproject.toml
 COVERAGE_MIN    ?=
+# pytest options for the coverage target only
+COVERAGE_OPTS   ?=
 
 # --- what to lint ---
 BLACK_TARGETS   ?= $(PACKAGE) tests docs .github/scripts
@@ -62,6 +64,12 @@ EXTRA_RCHECKS   ?=
 SKIP_RCHECKS    ?=
 RCHECK_PREP     ?=
 LITE_STAGE_HOOK ?=
+
+# --- other differences ---
+# notebooks in docs/ to leave out of the JupyterLite site (names without spaces)
+LITE_SKIP_NOTEBOOKS ?=
+# more files and directories for realclean to remove
+REALCLEAN_PATHS ?=
 
 SPHINX_OPTS     := -T -E -b html -d $(DOCS_DIR)/_build/doctrees -D language=en
 
@@ -136,7 +144,7 @@ test:
 
 .PHONY: coverage
 coverage:
-	$(RUN) pytest $(PYTEST_OPTS) $(TEST_ARGS) \
+	$(RUN) pytest $(PYTEST_OPTS) $(COVERAGE_OPTS) $(TEST_ARGS) \
 	    --cov --cov-report=term --cov-report=html
 	@echo "HTML report in htmlcov/index.html"
 
@@ -246,6 +254,9 @@ lite-build: $(LITE_CONFIG)
 	@echo "==> Staging notebooks from docs -> $(STAGE_DIR)"
 	@mkdir -p "$(STAGE_DIR)"
 	cp "$(DOCS_DIR)"/*.ipynb "$(STAGE_DIR)"
+ifneq ($(strip $(LITE_SKIP_NOTEBOOKS)),)
+	$(RM) $(addprefix $(STAGE_DIR)/,$(LITE_SKIP_NOTEBOOKS))
+endif
 	$(RUN) python -m jupyter nbconvert --clear-output --inplace "$(STAGE_DIR)"/*.ipynb
 ifneq ($(strip $(LITE_STAGE_HOOK)),)
 	@$(MAKE) $(LITE_STAGE_HOOK)
@@ -262,7 +273,7 @@ endif
 lite-check: lite-build
 	test -f "$(OUT_DIR)/lab/index.html"
 	test -n "$$(find "$(OUT_DIR)" -name '$(PACKAGE)-*.whl')"
-	for f in $(DOCS_DIR)/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
+	for f in "$(STAGE_DIR)"/*.ipynb; do test -f "$(OUT_DIR)/files/$$(basename "$$f")" || exit 1; done
 
 .PHONY: lite-serve
 lite-serve:
@@ -333,5 +344,5 @@ realclean: clean
 	@git worktree remove "$(WORKTREE)" --force 2>/dev/null || true
 	@git worktree prune || true
 	$(RMR) "$(WORKTREE)"
-	$(RMR) .venv
+	$(RMR) .venv $(REALCLEAN_PATHS)
 	@$(RM) uv.lock
