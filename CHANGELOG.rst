@@ -6,6 +6,7 @@ Changelog
 * add ``make readme`` and ``docs/images/make_readme_images.py`` to create the README image
 * redraw the README image with the ``max_angle()`` corrected in 0.7.0
 * add ``make black`` and ``make lint``
+* add ``make update-notebooks``, which re-executes the notebooks and saves their outputs
 * add ``make release-check``, which checks that the version is newer than every release
 * run physverify tests with ``make physverify``, only locally and not in ``make test``
 * move the Makefile targets shared with other packages to ``common.mk``
