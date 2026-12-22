@@ -69,6 +69,7 @@ dev = [
 
   # Notebooks (local JupyterLab workflows)
   "jupyterlab",
+  "nbclient",
   "nbconvert",
   "nbformat",
 ]
