@@ -1,8 +1,12 @@
 Changelog
 =========
 
-Unreleased ()
--------------
+0.7.0 (unreleased)
+------------------
+* plot_principal_planes() draws on the current axes
+* full_meridional_curve() raises ValueError when z_obj is zero
+* document sign conventions and origins in docstrings
+* replace notebook test with a simpler MIT-licensed one
 * add coverage target, CI job, and README badge
 * fix NA() and max_angle() to use NA = sin(angle) = n_0 * gradient * radius
 * change hyperbolic_secant_profile_index() to n_0 * sech(alpha * r) by default

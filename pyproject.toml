@@ -84,7 +84,7 @@ Homepage = "https://github.com/scottprahl/pygrin"
 Documentation = "https://pygrin.readthedocs.io"
 Source = "https://github.com/scottprahl/pygrin"
 Tracker = "https://github.com/scottprahl/pygrin/issues"
-Changelog = "https://github.com/scottprahl/pygrin/blob/main/docs/CHANGELOG.rst"
+Changelog = "https://github.com/scottprahl/pygrin/blob/main/CHANGELOG.rst"
 
 [tool.black]
 line-length = 120

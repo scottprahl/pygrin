@@ -3,11 +3,11 @@ Releasing a new version
 # make sure things are not broken and that files match up
   make rcheck
 
-# update the version in __init__.py and pyproject.toml
-  git commit pygrin/__init__.py pyproject.toml -m 'update version'
+# update the version in pygrin/__init__.py
+  git commit pygrin/__init__.py -m 'update version'
 
-# update CHANGELOG.txt  `git shortlog 0.6.1..HEAD`
-  git commit -m 'update recent changes' CHANGELOG.txt
+# update version and date in CHANGELOG.rst  `git shortlog 0.6.1..HEAD`
+  git commit -m 'update recent changes' CHANGELOG.rst
   git push
 
 # deploy JupyterLite files
@@ -16,8 +16,8 @@ Releasing a new version
   make lite-deploy
 
 # create release tag on github
-  git tag 0.6.0
-  git push origin 0.6.0
+  git tag X.Y.Z
+  git push origin X.Y.Z
 
 # manually publish release at
   open https://github.com/scottprahl/pygrin

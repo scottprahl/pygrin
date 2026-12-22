@@ -48,7 +48,7 @@ help:
 	@echo "Packaging Targets:"
 	@echo "  rcheck         - Distribution release checks"
 	@echo "  manifest-check - Validate MANIFEST"
-	@echo "  pylint-check   - Same as lint above"
+	@echo "  pylint-check   - Lint the package, tests, and citation script"
 	@echo "  pyroma-check   - Validate overall packaging"
 	@echo "  rst-check      - Validate all RST files"
 	@echo "  ruff-check     - Lint all .py and .ipynb files"
@@ -62,7 +62,7 @@ help:
 	@echo "Clean Targets:"
 	@echo "  clean          - Remove build caches and docs output"
 	@echo "  lite-clean     - Remove JupyterLite outputs"
-	@echo "  realclean      - clean + remove $(VENV)"
+	@echo "  realclean      - clean + remove .venv and uv.lock"
 
 .PHONY: venv
 venv:

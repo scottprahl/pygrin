@@ -165,6 +165,24 @@ def test_plot_principal_planes_afocal(axes):
     assert len(ax.texts) == 0
 
 
+def test_plot_principal_planes_uses_current_axes(axes):
+    """The lens is drawn on the selected subplot without adding axes."""
+    _, (left, right) = plt.subplots(1, 2)
+    plt.sca(right)
+    pygrin.plot_principal_planes(1.6, 0.2, 8.0, 2.0)
+
+    assert axes() is right
+    assert len(right.figure.axes) == 2
+    assert len(right.patches) == 1
+    assert len(left.patches) == 0
+
+
+def test_full_meridional_curve_object_on_face():
+    """An object touching the lens does not determine the angle of the ray."""
+    with pytest.raises(ValueError, match="z_obj"):
+        pygrin.full_meridional_curve(1.6, 0.2, 8.0, 0, 0.1, 0.1)
+
+
 # Run the tests
 if __name__ == "__main__":
     pytest.main()

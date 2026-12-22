@@ -28,7 +28,7 @@ Functions to help raytrace through GRIN lens.
     plot_principal_planes(n_0, pitch, length, diameter)
 """
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 __author__ = "Scott Prahl"
 __email__ = "scott.prahl@oit.edu"
 __copyright__ = "2018-26, Scott Prahl"

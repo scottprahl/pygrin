@@ -58,7 +58,7 @@ parabolic radial profile.
 Example
 -------
 
-Properties of a 0.25 pitch GRIN lens from an ancient Melles Griot Catalog::
+Properties of a 0.29 pitch GRIN lens from an ancient Melles Griot Catalog::
 
     import numpy as np
     import pygrin
@@ -82,7 +82,7 @@ Properties of a 0.25 pitch GRIN lens from an ancient Melles Griot Catalog::
 Produces::
 
     expected pitch = 0.29,            calculated 0.29
-    expected FFL = 0.46,              calculated 0.47
+    expected FFL = 0.46 mm,           calculated 0.47
     expected NA = 0.46,               calculated 0.49
     expected full accept angle = 55°, calculated 59°
     working distance = 1.43 mm

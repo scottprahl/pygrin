@@ -163,6 +163,9 @@ def FFL(n_0, pitch, length):
     """
     Front focal length of a grin lens.
 
+    This is the position of the front focal point relative to the front face.  It is
+    negative when the focal point is in front of the lens.
+
     Args:
         n_0: index of refraction at center of grin lens [unitless]
         pitch: pitch or period of the lens [unitless]
@@ -177,6 +180,10 @@ def FFL(n_0, pitch, length):
 def BFL(n_0, pitch, length):
     """
     Back focal length of a grin lens.
+
+    This is the position of the back focal point relative to the front face, so it
+    includes the length of the lens.  Subtract length to get the usual distance from
+    the back face.
 
     Args:
         n_0: index of refraction at center of grin lens [unitless]
@@ -230,7 +237,10 @@ def NA(n_0, pitch, length, diameter):
 
 def ABCD(n_0, pitch, length, z):
     """
-    ABCD matrix for meridonal ray propagation.
+    ABCD matrix for meridional ray propagation.
+
+    The matrix acts on the column vector (r, n_0 * sin(theta)) where r is the height of
+    the ray and theta is its angle inside the lens.
 
     Args:
         n_0: index of refraction at center of grin lens [unitless]
@@ -239,7 +249,7 @@ def ABCD(n_0, pitch, length, z):
         z: distance within lens from front surface [mm]
 
     Returns:
-        float: the ABCD matrix for meridonal ray propagation [radians]
+        array: the 2x2 ABCD matrix for meridional ray propagation
     """
     g = gradient(pitch, length)
     cos = np.cos(g * z)
@@ -255,10 +265,10 @@ def image_distance(n_0, pitch, length, s):
         n_0: index of refraction at center of grin lens [unitless]
         pitch: pitch or period of the lens [unitless]
         length: axial length of the lens [mm]
-        s: distance from front of lens to object [mm]
+        s: position of object relative to front face, negative in front of the lens [mm]
 
     Returns:
-        float: the image distance from the back of the lens [mm]
+        float: position of image relative to back face, positive beyond the lens [mm]
     """
     g = gradient(pitch, length)
     numer = s * np.cos(2 * np.pi * pitch) - np.sin(2 * np.pi * pitch) / g / n_0
@@ -274,10 +284,10 @@ def image_mag(n_0, pitch, length, s):
         n_0: index of refraction at center of grin lens [unitless]
         pitch: pitch or period of the lens [unitless]
         length: axial length of the lens [mm]
-        s: distance from front of lens to object [mm]
+        s: position of object relative to front face, negative in front of the lens [mm]
 
     Returns:
-        float: the transvers magnification [unitless]
+        float: the transverse magnification [unitless]
     """
     g = gradient(pitch, length)
     twopp = 2 * np.pi * pitch
@@ -326,7 +336,7 @@ def meridional_curve(n_0, pitch, length, r_i, theta_i, npoints=40):
         pitch: pitch or period of the lens [unitless]
         length: axial length of the lens [mm]
         r_i: radial distance that ray hits grin lens [mm]
-        theta_i: angle of incidence [radians]
+        theta_i: angle of ray just inside the front face [radians]
         npoints: integer
             number of points in the returned curve
 
@@ -358,7 +368,7 @@ def full_meridional_curve(n_0, pitch, length, z_obj, r_obj, r_lens, npoints=40):
         n_0: index of refraction at center of grin lens [unitless]
         pitch: pitch or period of the lens [unitless]
         length: axial length of the lens [mm]
-        z_obj: axial position of the object [mm]
+        z_obj: axial position of the object, negative in front of the lens [mm]
         r_obj: radius at which the ray leaves the object [mm]
         r_lens: radius at which the ray hits the lens [mm]
         npoints: integer
@@ -370,6 +380,9 @@ def full_meridional_curve(n_0, pitch, length, z_obj, r_obj, r_lens, npoints=40):
         r: array
             radial points along path from object to image [mm]
     """
+    if z_obj == 0:
+        raise ValueError("z_obj must not be zero because the ray angle is undefined. Use meridional_curve().")
+
     # angle in air
     theta_i = np.arctan((r_obj - r_lens) / z_obj)
 
@@ -394,7 +407,7 @@ def full_meridional_curve(n_0, pitch, length, z_obj, r_obj, r_lens, npoints=40):
 
 def plot_principal_planes(n_0, pitch, length, diameter):
     """
-    Create a plot for a grin lens showing the cardinal points.
+    Draw a grin lens and its cardinal points on the current axes.
 
     Args:
         n_0: index of refraction at center of grin lens [unitless]
@@ -407,7 +420,7 @@ def plot_principal_planes(n_0, pitch, length, diameter):
 
     rect = patches.Rectangle((FL, -radius), length, diameter, lw=0, facecolor="lightgray", alpha=0.3)
 
-    plt.axes().add_patch(rect)
+    plt.gca().add_patch(rect)
     plt.plot([FL, SL], [0, 0], lw=0.5, color="black")
 
     if np.abs(FPP) < 10 * length:
