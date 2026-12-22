@@ -1,7 +1,7 @@
 Changelog
 =========
 
-0.7.0 (unreleased)
+0.7.0 (2026-12-21)
 ------------------
 * run release checks in parallel and test the built wheel
 * update citation before release with ``make citation`` instead of a github action

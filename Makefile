@@ -168,7 +168,14 @@ RCHECKS         := ruff-check black-check pylint-check rst-check yaml-check \
 
 .PHONY: rcheck
 rcheck:
-	@$(MAKE) citation-check
+	@$(MAKE) --no-print-directory citation-check || { \
+	  echo ""; \
+	  echo "❌ Stopped: the version, changelog, and citation do not agree.  To fix this:"; \
+	  echo "   1. Check that __version__ in $(PACKAGE)/__init__.py is the version to release"; \
+	  echo "   2. Check that the top entry in CHANGELOG.rst is for that version"; \
+	  echo "   3. Run 'make citation' to update CITATION.cff and README.rst"; \
+	  echo "   4. Run 'make rcheck' again"; \
+	  exit 1; }
 	@$(MAKE) clean
 	@$(MAKE) venv
 	@$(MAKE) dist

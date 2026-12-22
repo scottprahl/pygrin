@@ -110,7 +110,7 @@ Citation
 
 If you use ``pygrin`` in academic or technical work, please cite:
 
-Prahl, S. (2026). *pygrin: A Python module for ray tracing through gradient-index (GRIN) lenses* (Version 0.6.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8370821
+Prahl, S. (2026). *pygrin: A Python module for ray tracing through gradient-index (GRIN) lenses* (Version 0.7.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.8370821
 
 BibTeX
 ~~~~~~
@@ -121,7 +121,7 @@ BibTeX
      author    = {Scott Prahl},
      title     = {pygrin: A Python module for ray tracing through gradient-index (GRIN) lenses},
      year      = {2026},
-     version   = {0.6.1},
+     version   = {0.7.0},
      doi       = {10.5281/zenodo.8370821},
      url       = {https://github.com/scottprahl/pygrin},
      publisher = {Zenodo}
