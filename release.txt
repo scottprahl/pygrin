@@ -1,32 +1,48 @@
 Releasing a new version (X.Y.Z)
 
-# set the version in pygrin/__init__.py and make sure that the top entry in
-# CHANGELOG.rst is "X.Y.Z (unreleased)" and complete  `git shortlog 0.6.1..HEAD`
+# 1. set __version__ in pygrin/__init__.py
 
-# write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
+# 2. make the top entry in CHANGELOG.rst "X.Y.Z (unreleased)"
+#    list any changed results or dropped python versions first
+  git log --oneline $(git describe --tags --abbrev=0)..HEAD
+
+# 3. write version and today's date to CITATION.cff, README.rst, and CHANGELOG.rst
   make citation
 
-# make sure things are not broken and that files match up
+# 4. run all release checks, this also builds the JupyterLite site
+#    new files must be added to git first
   make rcheck
 
-# commit so that the tag contains the correct citation
+# 5. commit so that the tag contains the correct citation
   git commit -m 'release X.Y.Z' pygrin/__init__.py CITATION.cff README.rst CHANGELOG.rst
   git push
 
-# deploy the JupyterLite files that rcheck built
+# 6. make sure that nothing is left uncommitted and that the tests pass on github
+  git status
+  open https://github.com/scottprahl/pygrin/actions
+
+# 7. if today is not the date in CHANGELOG.rst, change the date there by hand and
+#    repeat steps 3 and 5
+
+# 8. deploy the JupyterLite site that rcheck built
   make lite-deploy
 
-# create release tag on github
+# 9. create release tag on github, it must match __version__
   git tag X.Y.Z
   git push origin X.Y.Z
 
-# manually publish release at
-  open https://github.com/scottprahl/pygrin
+# 10. publish the release and paste in the notes from CHANGELOG.rst
+#     this starts the upload to pypi, which stops if the tag, version,
+#     changelog, and citation do not agree
+  open "https://github.com/scottprahl/pygrin/releases/new?tag=X.Y.Z"
 
-# verify action success
+# 11. verify success
+  open https://github.com/scottprahl/pygrin/actions
   open https://pypi.org/project/pygrin/
-  open https://pygrin.readthedocs.io
+  open https://app.readthedocs.org/projects/pygrin/builds/
   open https://doi.org/10.5281/zenodo.8370821
+  open https://scottprahl.github.io/pygrin/
 
-# wait for feedstock update
+# 12. wait for feedstock update, and check that its minimum python and
+#     dependencies match pyproject.toml
   open https://github.com/conda-forge/pygrin-feedstock

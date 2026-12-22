@@ -3,6 +3,16 @@ Changelog
 
 0.7.0 (2026-12-21)
 ------------------
+Some results differ from 0.6.1:
+
+* NA() and max_angle() are larger, by 5-10% for typical lenses
+* image_mag() has the correct sign and magnitude for objects in front of the lens (s < 0)
+* full_meridional_curve() ends at the image point
+* hyperbolic_secant_profile_index() is now n_0 * sech(alpha * r), use n_s=1 for the old values
+* Python 3.10 is no longer supported
+
+All changes:
+
 * add gaussian_radius(), gaussian_image(), and gaussian_mode_radius()
 * add effective_aperture() for objects away from the lens
 * add spot_radius() for the diffraction-limited spot
