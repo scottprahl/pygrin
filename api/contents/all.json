@@ -2,11 +2,11 @@
   "content": [
     {
       "content": null,
-      "created": "2026-12-22T03:05:48.299762Z",
+      "created": "2026-12-24T17:38:51.606599Z",
       "format": null,
       "hash": null,
       "hash_algorithm": null,
-      "last_modified": "2026-12-22T03:05:48.299762Z",
+      "last_modified": "2026-12-24T17:38:51.606599Z",
       "mimetype": null,
       "name": "01-grin-lens-basics.ipynb",
       "path": "01-grin-lens-basics.ipynb",
@@ -15,11 +15,11 @@
       "writable": true
     }
   ],
-  "created": "2026-12-22T03:05:50.864861Z",
+  "created": "2026-12-24T17:38:53.825740Z",
   "format": "json",
   "hash": null,
   "hash_algorithm": null,
-  "last_modified": "2026-12-22T03:05:50.865021Z",
+  "last_modified": "2026-12-24T17:38:53.825855Z",
   "mimetype": null,
   "name": "",
   "path": "",
