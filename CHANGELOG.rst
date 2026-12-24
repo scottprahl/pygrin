@@ -1,7 +1,7 @@
 Changelog
 =========
 
-0.7.1 (unreleased)
+0.7.1 (2026-12-24)
 ------------------
 * add ``make readme`` and ``docs/images/make_readme_images.py`` to create the README image
 * redraw the README image with the ``max_angle()`` corrected in 0.7.0
@@ -13,7 +13,7 @@ Changelog
 * publish to PyPI only from a tag, after testing the built wheel
 * ``make citation`` also dates the changelog
 * test the notebooks in parallel
-* test on Linux for each push, and on Linux, macOS, and Windows before a release, with the same workflow files as other packages
+* test on Linux for each push, and on Linux and Windows before a release, with the same workflow files as other packages
 
 0.7.0 (2026-12-21)
 ------------------
