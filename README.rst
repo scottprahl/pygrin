@@ -2,8 +2,8 @@
    :target: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml
    :alt: Testing
 
-.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pygrin/badges/coverage.json
-   :target: https://github.com/scottprahl/pygrin/actions/workflows/test.yaml
+.. |coverage-badge| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/scottprahl/pygrin/main/.github/coverage.json
+   :target: https://github.com/scottprahl/pygrin/blob/main/.github/coverage.json
    :alt: Coverage
 
 .. |pypi-badge| image:: https://img.shields.io/pypi/v/pygrin?color=4c1
